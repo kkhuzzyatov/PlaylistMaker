@@ -1,7 +1,7 @@
 package com.example.playlistmaker
 
 import android.os.Bundle
-import android.widget.Toast
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -48,10 +48,10 @@ class MainActivity : ComponentActivity() {
 private fun PlaylistMakerScreen() {
     val context = LocalContext.current
     val items = listOf(
-        NavigationItem("Поиск", Icons.Filled.Search),
+        NavigationItem("Поиск", Icons.Filled.Search, SearchActivity::class.java),
         NavigationItem("Плейлисты", Icons.Filled.MusicNote),
         NavigationItem("Избранное", Icons.Filled.Favorite),
-        NavigationItem("Настройки", Icons.Filled.Settings),
+        NavigationItem("Настройки", Icons.Filled.Settings, SettingsActivity::class.java),
     )
 
     Column(Modifier.fillMaxSize().background(HeaderBlue)) {
@@ -70,7 +70,11 @@ private fun PlaylistMakerScreen() {
             items.forEachIndexed { index, item ->
                 Row(
                     modifier = Modifier.fillMaxWidth().height(64.dp)
-                        .clickable { Toast.makeText(context, "Нажата кнопка \"${item.label}\"", Toast.LENGTH_SHORT).show() },
+                        .clickable {
+                            item.activityClass?.let { activityClass ->
+                                context.startActivity(Intent(context, activityClass))
+                            }
+                        },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(item.icon, contentDescription = null, tint = Color.Black, modifier = Modifier.size(24.dp))
@@ -83,4 +87,8 @@ private fun PlaylistMakerScreen() {
     }
 }
 
-private data class NavigationItem(val label: String, val icon: ImageVector)
+private data class NavigationItem(
+    val label: String,
+    val icon: ImageVector,
+    val activityClass: Class<out ComponentActivity>? = null,
+)
