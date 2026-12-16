@@ -8,6 +8,7 @@
 /local.properties
 
 # Android Studio / IntelliJ
+.idea/
 .idea/caches/
 .idea/libraries/
 .idea/modules.xml
