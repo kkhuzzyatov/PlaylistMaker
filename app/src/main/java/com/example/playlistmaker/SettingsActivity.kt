@@ -34,15 +34,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-class SettingsActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent { SettingsScreen() }
-    }
-}
-
 @Composable
-private fun SettingsScreen() {
+fun SettingsScreen() {
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.settings_share)
     val emailTitle = stringResource(R.string.settings_email)

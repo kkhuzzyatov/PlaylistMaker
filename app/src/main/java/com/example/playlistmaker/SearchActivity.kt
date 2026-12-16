@@ -29,15 +29,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-class SearchActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent { SearchScreen() }
-    }
-}
-
 @Composable
-private fun SearchScreen() {
+fun SearchScreen() {
     var query by rememberSaveable { mutableStateOf("") }
 
     Row(

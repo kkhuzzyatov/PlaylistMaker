@@ -1,7 +1,6 @@
 package com.example.playlistmaker
 
 import android.os.Bundle
-import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -30,28 +29,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.compose.rememberNavController
 
 private val HeaderBlue = Color(0xFF3772E7)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { PlaylistMakerScreen() }
+        setContent { PlaylistHost(rememberNavController()) }
     }
 }
 
 @Composable
-private fun PlaylistMakerScreen() {
-    val context = LocalContext.current
+fun MainScreen(onSearchClick: () -> Unit, onSettingsClick: () -> Unit) {
     val items = listOf(
-        NavigationItem("Поиск", Icons.Filled.Search, SearchActivity::class.java),
+        NavigationItem("Поиск", Icons.Filled.Search, onSearchClick),
         NavigationItem("Плейлисты", Icons.Filled.MusicNote),
         NavigationItem("Избранное", Icons.Filled.Favorite),
-        NavigationItem("Настройки", Icons.Filled.Settings, SettingsActivity::class.java),
+        NavigationItem("Настройки", Icons.Filled.Settings, onSettingsClick),
     )
 
     Column(Modifier.fillMaxSize().background(HeaderBlue)) {
@@ -71,9 +69,7 @@ private fun PlaylistMakerScreen() {
                 Row(
                     modifier = Modifier.fillMaxWidth().height(64.dp)
                         .clickable {
-                            item.activityClass?.let { activityClass ->
-                                context.startActivity(Intent(context, activityClass))
-                            }
+                            item.onClick?.invoke()
                         },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -90,5 +86,5 @@ private fun PlaylistMakerScreen() {
 private data class NavigationItem(
     val label: String,
     val icon: ImageVector,
-    val activityClass: Class<out ComponentActivity>? = null,
+    val onClick: (() -> Unit)? = null,
 )
