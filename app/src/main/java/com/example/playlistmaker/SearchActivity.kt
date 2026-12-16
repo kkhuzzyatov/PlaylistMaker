@@ -18,7 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ChevronRight
@@ -60,7 +60,7 @@ fun SearchScreen(
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = navigateBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
             Text(stringResource(R.string.search_title), fontSize = 22.sp, color = Color.Black)
         }
@@ -174,7 +174,7 @@ private fun TrackListItem(track: Track, onClick: () -> Unit) {
 fun TrackDetailsScreen(track: Track?, navigateBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         IconButton(onClick = navigateBack) {
-            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
         }
         if (track == null) {
             Text(stringResource(R.string.track_not_found), fontSize = 18.sp)
