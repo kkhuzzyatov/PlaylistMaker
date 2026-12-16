@@ -1,10 +1,12 @@
 package com.example.playlistmaker
 
+import android.net.Uri
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.google.gson.Gson
 
 enum class PlaylistScreen {
     MAIN,
@@ -14,12 +16,18 @@ enum class PlaylistScreen {
 }
 
 @Composable
-fun PlaylistHost(navController: NavHostController) {
+fun PlaylistHost(
+    modifier: Modifier = Modifier,
+    startDestination: String = PlaylistScreen.MAIN.name,
+    navController: NavHostController,
+    gson: Gson,
+    searchViewModel: SearchViewModel,
+) {
     fun navigateTo(screen: PlaylistScreen) {
         navController.navigate(screen.name)
     }
 
-    NavHost(navController = navController, startDestination = PlaylistScreen.MAIN.name) {
+    NavHost(navController = navController, startDestination = startDestination, modifier = modifier) {
         composable(PlaylistScreen.MAIN.name) {
             MainScreen(
                 onSearchClick = { navigateTo(PlaylistScreen.SEARCH) },
@@ -27,19 +35,21 @@ fun PlaylistHost(navController: NavHostController) {
             )
         }
         composable(PlaylistScreen.SEARCH.name) {
-            val searchViewModel: SearchViewModel = viewModel(factory = SearchViewModel.getViewModelFactory())
             SearchScreen(
                 searchViewModel = searchViewModel,
                 navigateToDetailScreen = { track ->
-                    navController.currentBackStackEntry?.savedStateHandle?.set("selected_track", track)
-                    navigateTo(PlaylistScreen.TRACK_DETAILS)
+                    val trackJson = Uri.encode(gson.toJson(track))
+                    navController.navigate("${PlaylistScreen.TRACK_DETAILS.name}/$trackJson")
                 },
                 navigateBack = { navController.popBackStack() },
             )
         }
         composable(PlaylistScreen.SETTINGS.name) { SettingsScreen() }
-        composable(PlaylistScreen.TRACK_DETAILS.name) {
-            val track = navController.previousBackStackEntry?.savedStateHandle?.get<Track>("selected_track")
+        composable("${PlaylistScreen.TRACK_DETAILS.name}/{trackJson}") { backStackEntry ->
+            val trackJson = backStackEntry.arguments?.getString("trackJson")
+            val track = trackJson?.let { json ->
+                runCatching { gson.fromJson(json, Track::class.java) }.getOrNull()
+            }
             TrackDetailsScreen(track = track, navigateBack = { navController.popBackStack() })
         }
     }

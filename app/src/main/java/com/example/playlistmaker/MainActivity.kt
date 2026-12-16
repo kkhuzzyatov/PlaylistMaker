@@ -3,6 +3,7 @@ package com.example.playlistmaker
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,13 +35,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.rememberNavController
+import com.google.gson.Gson
 
 private val HeaderBlue = Color(0xFF3772E7)
 
 class MainActivity : ComponentActivity() {
+    private val searchViewModel: SearchViewModel by viewModels {
+        SearchViewModel.getViewModelFactory()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { PlaylistHost(rememberNavController()) }
+        setContent {
+            PlaylistHost(
+                navController = rememberNavController(),
+                gson = remember { Gson() },
+                searchViewModel = searchViewModel,
+            )
+        }
     }
 }
 
