@@ -2,6 +2,7 @@ package com.example.playlistmaker
 
 import com.example.playlistmaker.domain.Track
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.filled.CloudOff
@@ -178,9 +179,20 @@ private fun InformerState(modifier: Modifier, retry: (() -> Unit)? = null) {
 }
 
 @Composable
-fun TrackListItem(track: Track, onClick: () -> Unit) {
+fun TrackListItem(
+    track: Track,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = if (onLongClick != null) "Убрать из избранного" else null,
+            )
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

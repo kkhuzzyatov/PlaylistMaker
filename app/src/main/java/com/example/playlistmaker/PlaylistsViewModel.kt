@@ -25,8 +25,8 @@ class PlaylistsViewModel(
         viewModelScope.launch { tracks.addTrackToPlaylist(track, playlistId) }
     }
 
-    fun toggleFavorite(track: Track) {
-        viewModelScope.launch { tracks.updateTrackFavoriteStatus(track, !track.favorite) }
+    fun setFavorite(track: Track, isFavorite: Boolean) {
+        viewModelScope.launch { tracks.updateTrackFavoriteStatus(track, isFavorite) }
     }
 
     suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long) =

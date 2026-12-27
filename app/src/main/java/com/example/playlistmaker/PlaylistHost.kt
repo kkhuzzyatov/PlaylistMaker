@@ -85,7 +85,11 @@ fun PlaylistHost(
             NewPlaylistScreen(playlistsViewModel) { navController.popBackStack() }
         }
         composable(Destination.FAVORITES.name) {
-            FavoritesScreen { navController.popBackStack() }
+            FavoritesScreen(
+                viewModel = playlistsViewModel,
+                navigateToTrack = ::navigateToTrack,
+                back = { navController.popBackStack() },
+            )
         }
         composable(Destination.SETTINGS.name) { SettingsScreen(dark, changeTheme) }
         composable("${Destination.TRACK_DETAILS.name}/{trackJson}") { backStackEntry ->

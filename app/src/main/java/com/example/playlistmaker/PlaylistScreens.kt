@@ -31,8 +31,26 @@ private fun Header(title: String, back: () -> Unit) {
 }
 
 @Composable
-fun FavoritesScreen(back: () -> Unit) {
-    Header("Избранное", back)
+fun FavoritesScreen(
+    viewModel: PlaylistsViewModel,
+    navigateToTrack: (Track) -> Unit,
+    back: () -> Unit,
+) {
+    val favoriteList by viewModel.favoriteList.collectAsState(emptyList())
+
+    Column(Modifier.fillMaxSize()) {
+        Header("Избранное", back)
+        LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp)) {
+            items(favoriteList, key = { it.id }) { track ->
+                TrackListItem(
+                    track = track,
+                    onLongClick = { viewModel.setFavorite(track, false) },
+                    onClick = { navigateToTrack(track) },
+                )
+                HorizontalDivider(thickness = 0.5.dp)
+            }
+        }
+    }
 }
 
 @Composable
@@ -154,7 +172,7 @@ fun TrackDetailsScreen(track: Track?, model: PlaylistsViewModel, back: () -> Uni
         Text(current.artistName)
         Text(stringResource(R.string.track_duration, current.trackTime))
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            IconButton(onClick = { model.toggleFavorite(current) }) {
+            IconButton(onClick = { model.setFavorite(current, !current.favorite) }) {
                 if (current.favorite) {
                     Icon(Icons.Default.Favorite, "Убрать из избранного", tint = Color.Red)
                 } else {
