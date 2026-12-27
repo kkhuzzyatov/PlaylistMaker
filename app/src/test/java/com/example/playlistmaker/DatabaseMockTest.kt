@@ -12,7 +12,7 @@ import org.junit.Test
 class DatabaseMockTest {
     private val database = DatabaseMock()
     private val playlists = PlaylistsRepositoryImpl(database)
-    private val tracks = TracksRepositoryImpl(database)
+    private val tracks = TracksRepositoryImpl(database, database::searchTracks)
     private val history = SearchHistoryRepositoryImpl(database)
 
     @Test

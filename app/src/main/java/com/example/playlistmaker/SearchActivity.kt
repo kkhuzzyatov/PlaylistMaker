@@ -2,6 +2,12 @@ package com.example.playlistmaker
 
 import com.example.playlistmaker.domain.Track
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material3.Button
+import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -86,6 +91,7 @@ fun SearchScreen(
             trailingIcon = {
                 if (text.isNotEmpty()) {
                     IconButton(onClick = {
+                        focusManager.clearFocus()
                         searchViewModel.searchTracks("")
                     }) {
                         Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search), tint = Color.Gray)
@@ -114,6 +120,7 @@ fun SearchScreen(
             screenState = screenState,
             modifier = Modifier.padding(top = 16.dp),
             onTrackClick = navigateToDetailScreen,
+            retry = { searchViewModel.searchTracks(text) },
         )
     }
 }
@@ -123,6 +130,7 @@ private fun SearchResults(
     screenState: SearchState,
     modifier: Modifier = Modifier,
     onTrackClick: (Track) -> Unit,
+    retry: () -> Unit,
 ) {
     when (screenState) {
         SearchState.Initial -> Unit
@@ -137,41 +145,59 @@ private fun SearchResults(
                 TrackListItem(track = track, onClick = { onTrackClick(track) })
             }
         }
-        is SearchState.Fail -> InformerState(
-            titleText = if (screenState.error == "no_tracks_found") stringResource(R.string.no_tracks_found) else screenState.error,
-            subtitleText = if (screenState.error == "no_tracks_found") null else stringResource(R.string.check_connection),
-            modifier = modifier,
-        )
+        SearchState.Empty -> InformerState(modifier)
+        SearchState.Fail -> InformerState(modifier, retry)
     }
 }
 
 @Composable
-private fun InformerState(titleText: String, subtitleText: String? = null, modifier: Modifier = Modifier) {
+private fun InformerState(modifier: Modifier, retry: (() -> Unit)? = null) {
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(titleText, fontSize = 18.sp, color = Color.Black, textAlign = TextAlign.Center)
-        subtitleText?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(it, fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center)
+        Icon(
+            if (retry == null) Icons.Default.Search else Icons.Default.CloudOff,
+            contentDescription = null,
+            modifier = Modifier.size(96.dp),
+            tint = Color(0xFFAEAFB4),
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            stringResource(if (retry == null) R.string.no_tracks_found else R.string.server_error),
+            fontSize = 18.sp,
+            textAlign = TextAlign.Center,
+        )
+        if (retry != null) {
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = retry) { Text(stringResource(R.string.retry)) }
         }
     }
 }
 
 @Composable
-private fun TrackListItem(track: Track, onClick: () -> Unit) {
+fun TrackListItem(track: Track, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(android.R.drawable.ic_menu_gallery), contentDescription = null, modifier = Modifier.size(48.dp), tint = Color.LightGray)
+        Box(
+            Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFE6E8EB)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Default.MusicNote, null, tint = Color.Gray)
+            AsyncImage(
+                model = track.artworkUrl.ifBlank { null },
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(track.trackName, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Color.Black)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(track.artistName, fontSize = 12.sp, color = Color.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(track.artistName, modifier = Modifier.weight(1f, fill = false), fontSize = 12.sp, color = Color.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(" • ${track.trackTime}", fontSize = 12.sp, color = Color.Gray)
             }
         }

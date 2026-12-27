@@ -17,7 +17,8 @@ sealed class SearchState {
     data object Initial : SearchState()
     data object Searching : SearchState()
     data class Success(val foundList: List<Track>) : SearchState()
-    data class Fail(val error: String) : SearchState()
+    data object Empty : SearchState()
+    data object Fail : SearchState()
 }
 
 class SearchViewModel(
@@ -53,12 +54,12 @@ class SearchViewModel(
                 _searchScreenState.value = if (result.isNotEmpty()) {
                     SearchState.Success(result)
                 } else {
-                    SearchState.Fail("no_tracks_found")
+                    SearchState.Empty
                 }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                _searchScreenState.value = SearchState.Fail("Ошибка при поиске: ${exception.message ?: "неизвестная ошибка"}")
+                _searchScreenState.value = SearchState.Fail
             }
         }
     }

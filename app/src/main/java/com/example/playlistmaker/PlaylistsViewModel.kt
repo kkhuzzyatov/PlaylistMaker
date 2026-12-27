@@ -14,7 +14,7 @@ class PlaylistsViewModel(
     val playlists = lists.getAllPlaylists()
     val favoriteList = tracks.getFavoriteTracks()
 
-    fun observeTrack(track: Track) = tracks.getTrackByNameAndArtist(track)
+    fun observeTrack(track: Track) = tracks.observeTrack(track)
 
     fun createNewPlaylist(name: String, description: String) {
         if (name.isBlank()) return
