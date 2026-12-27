@@ -27,4 +27,27 @@
     <string name="permission_required">Для выбора обложки необходимо разрешение на доступ к файлам</string>
     <string name="picker_unavailable">Нет приложения для выбора изображения</string>
     <string name="playlist_save_failed">Не удалось сохранить плейлист. Проверьте обложку и повторите попытку.</string>
+    <string name="main_title">Playlist maker</string>
+    <string name="favorites">Избранное</string>
+    <string name="playlists">Плейлисты</string>
+    <string name="playlist">Плейлист</string>
+    <string name="create_playlist">Создать плейлист</string>
+    <string name="new_playlist">Новый плейлист</string>
+    <string name="playlist_name">Название</string>
+    <string name="description">Описание</string>
+    <string name="save">Сохранить</string>
+    <string name="remove_favorite">Убрать из избранного</string>
+    <string name="add_favorite">Добавить в избранное</string>
+    <string name="add_to_playlist">Добавить в плейлист</string>
+    <string name="create_playlist_first">Сначала создайте плейлист</string>
+    <string name="search_history">История поиска</string>
+    <string name="track_count">Треков: %1$d</string>
+    <string name="track_time_label">• %1$s</string>
+    <string name="track_cover">Обложка трека</string>
+    <string name="unknown_title">Без названия</string>
+    <string name="unknown_artist">Неизвестный исполнитель</string>
+    <string name="unknown_time">--:--</string>
+    <string name="no_email_app">Не удалось открыть почту. Проверьте, установлен ли почтовый клиент.</string>
+    <string name="no_browser">Не удалось открыть ссылку. Проверьте, установлен ли браузер.</string>
+    <string name="no_share_app">Не удалось открыть меню отправки.</string>
 </resources>

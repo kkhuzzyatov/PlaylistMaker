@@ -1,10 +1,11 @@
-package com.example.playlistmaker
+package com.example.playlistmaker.ui.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
+import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,17 +23,18 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.playlistmaker.R
 
 @Composable
 fun SettingsScreen(dark: Boolean, changeTheme: (Boolean) -> Unit) {
@@ -59,7 +61,7 @@ fun SettingsScreen(dark: Boolean, changeTheme: (Boolean) -> Unit) {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, shareMessage)
             }
-            context.startActivity(Intent.createChooser(sendIntent, null))
+            context.openExternal(Intent.createChooser(sendIntent, null), R.string.no_share_app)
         }
         SettingsActionRow(emailTitle, Icons.Default.Email) {
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
@@ -68,10 +70,10 @@ fun SettingsScreen(dark: Boolean, changeTheme: (Boolean) -> Unit) {
                 putExtra(Intent.EXTRA_SUBJECT, emailSubject)
                 putExtra(Intent.EXTRA_TEXT, emailBody)
             }
-            context.startActivity(emailIntent)
+            context.openExternal(emailIntent, R.string.no_email_app)
         }
         SettingsActionRow(agreementTitle, Icons.Default.Description) {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(offerUrl)))
+            context.openExternal(Intent(Intent.ACTION_VIEW, Uri.parse(offerUrl)), R.string.no_browser)
         }
         Row(
             modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp),
@@ -95,4 +97,19 @@ private fun SettingsActionRow(title: String, icon: ImageVector, onClick: () -> U
         Text(title, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
         Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
     }
+}
+
+private fun Context.openExternal(intent: Intent, @StringRes errorMessage: Int) {
+    if (!tryOpenExternal(intent)) {
+        Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show()
+    }
+}
+
+internal fun Context.tryOpenExternal(intent: Intent): Boolean = try {
+    startActivity(intent)
+    true
+} catch (_: ActivityNotFoundException) {
+    false
+} catch (_: SecurityException) {
+    false
 }

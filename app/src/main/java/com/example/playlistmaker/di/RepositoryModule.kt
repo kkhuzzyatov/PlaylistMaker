@@ -1,13 +1,13 @@
-package com.example.playlistmaker.data.di
+package com.example.playlistmaker.di
 
 import androidx.room.Room
 import com.example.playlistmaker.data.db.AppDatabase
 import com.example.playlistmaker.data.preferences.*
 import org.koin.android.ext.koin.androidContext
-import com.example.playlistmaker.NewPlaylistViewModel
-import com.example.playlistmaker.PlaylistViewModel
-import com.example.playlistmaker.PlaylistsViewModel
-import com.example.playlistmaker.SearchViewModel
+import com.example.playlistmaker.ui.playlists.NewPlaylistViewModel
+import com.example.playlistmaker.ui.playlists.PlaylistViewModel
+import com.example.playlistmaker.ui.playlists.PlaylistsViewModel
+import com.example.playlistmaker.ui.search.SearchViewModel
 import com.example.playlistmaker.data.*
 import com.example.playlistmaker.domain.api.*
 import org.koin.core.module.dsl.viewModel
@@ -18,7 +18,7 @@ val repositoryModule = module {
     single { androidContext().preferences }
     single { SearchHistoryPreferences(get()) }
     single { ThemePreferences(get()) }
-    single<TrackSearch> { ITunesSearch(okhttp3.OkHttpClient()) }
+    single<NetworkClient> { ITunesSearch(okhttp3.OkHttpClient()) }
     single<TracksRepository> { TracksRepositoryImpl(get(), get()) }
     single { PlaylistCoverStore(androidContext()) }
     single<PlaylistsRepository> { PlaylistsRepositoryImpl(get(), get()) }

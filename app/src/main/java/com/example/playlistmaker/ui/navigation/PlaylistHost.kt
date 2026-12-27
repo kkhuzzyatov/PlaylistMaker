@@ -1,18 +1,28 @@
-package com.example.playlistmaker
+package com.example.playlistmaker.ui.navigation
 
-import com.example.playlistmaker.domain.Track
-import androidx.compose.foundation.layout.safeDrawingPadding
 import android.net.Uri
-import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
-import androidx.navigation.navArgument
-import org.koin.androidx.compose.koinViewModel
-import org.koin.core.parameter.parametersOf
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.example.playlistmaker.domain.Track
+import com.example.playlistmaker.ui.favorites.FavoritesScreen
+import com.example.playlistmaker.ui.home.MainScreen
+import com.example.playlistmaker.ui.playlists.NewPlaylistScreen
+import com.example.playlistmaker.ui.playlists.PlaylistScreen
+import com.example.playlistmaker.ui.playlists.PlaylistsScreen
+import com.example.playlistmaker.ui.playlists.PlaylistsViewModel
+import com.example.playlistmaker.ui.search.SearchScreen
+import com.example.playlistmaker.ui.search.SearchViewModel
+import com.example.playlistmaker.ui.settings.SettingsScreen
+import com.example.playlistmaker.ui.track.TrackDetailsScreen
 import com.google.gson.Gson
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 enum class Destination {
     MAIN,
