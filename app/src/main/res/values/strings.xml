@@ -20,4 +20,6 @@
     <string name="track_details">Подробнее</string>
     <string name="track_not_found">Трек не найден</string>
     <string name="track_duration">Длительность: %1$s</string>
+    <string name="server_error">Ошибка сервера. Проверьте подключение и повторите поиск</string>
+    <string name="retry">Обновить</string>
 </resources>

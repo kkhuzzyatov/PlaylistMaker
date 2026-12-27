@@ -47,27 +47,13 @@ private fun PlaylistListItem(playlist: Playlist, onClick: () -> Unit) {
 }
 
 @Composable
-fun PlaylistsScreen(model: PlaylistsViewModel, create: () -> Unit, back: () -> Unit) {
+fun PlaylistsScreen(
+    model: PlaylistsViewModel,
+    create: () -> Unit,
+    navigateToPlaylist: (Long) -> Unit,
+    back: () -> Unit,
+) {
     val playlists by model.playlists.collectAsState(emptyList())
-    var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val selected = playlists.find { it.id == selectedId }
-    val close = { selectedId = null }
-    androidx.activity.compose.BackHandler(selected != null, close)
-    if (selected != null) {
-        Column {
-            Header(selected.name, close)
-            LazyColumn(contentPadding = PaddingValues(16.dp)) {
-                item { Text(selected.description) }
-                items(selected.tracks, key = { it.id }) { track ->
-                    ListItem(
-                        headlineContent = { Text(track.trackName) },
-                        supportingContent = { Text(track.artistName) },
-                    )
-                }
-            }
-        }
-        return
-    }
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = { Header("Плейлисты", back) },
@@ -79,7 +65,49 @@ fun PlaylistsScreen(model: PlaylistsViewModel, create: () -> Unit, back: () -> U
     ) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(bottom = 88.dp)) {
             items(playlists, key = { it.id }) { playlist ->
-                PlaylistListItem(playlist) { selectedId = playlist.id }
+                PlaylistListItem(playlist) { navigateToPlaylist(playlist.id) }
+            }
+        }
+    }
+}
+
+@Composable
+fun PlaylistScreen(
+    modifier: Modifier,
+    playlistViewModel: PlaylistViewModel,
+    navigateToTrack: (Track) -> Unit,
+    navigateBack: () -> Unit,
+) {
+    val playlist by playlistViewModel.playlist.collectAsState(null)
+    val current = playlist
+    Column(modifier.fillMaxSize()) {
+        Header("Плейлист", navigateBack)
+        if (current == null) return@Column
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                    shape = MaterialTheme.shapes.large,
+                    color = Color(0xFFE6E8EB),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.MusicNote, null, Modifier.size(112.dp), tint = Color.Gray)
+                    }
+                }
+            }
+            item { Text(current.name, style = MaterialTheme.typography.headlineSmall) }
+            if (current.description.isNotBlank()) {
+                item { Text(current.description, style = MaterialTheme.typography.bodyLarge) }
+            }
+            item {
+                Text("Треков: ${current.tracks.size}", color = Color.Gray)
+                HorizontalDivider(Modifier.padding(top = 12.dp))
+            }
+            items(current.tracks, key = { it.id }) { track ->
+                TrackListItem(track) { navigateToTrack(track) }
             }
         }
     }

@@ -38,6 +38,13 @@ class DatabaseMock {
         }
     }
 
+    fun observeTrack(track: Track): Flow<Track?> = flow {
+        tracks.update { songs ->
+            if (songs.any { it.id == track.id }) songs else songs + track
+        }
+        emitAll(tracks.map { songs -> songs.find { it.id == track.id } })
+    }
+
     fun getTrackByNameAndArtist(track: Track) = tracks.map { list ->
         list.find { it.trackName == track.trackName && it.artistName == track.artistName }
     }

@@ -4,9 +4,14 @@ import com.example.playlistmaker.domain.api.TracksRepository
 import com.example.playlistmaker.domain.Track
 import kotlinx.coroutines.flow.Flow
 
-class TracksRepositoryImpl(private val database: DatabaseMock) : TracksRepository {
+class TracksRepositoryImpl(
+    private val database: DatabaseMock,
+    private val search: TrackSearch,
+) : TracksRepository {
     override suspend fun searchTracks(expression: String): List<Track> =
-        database.searchTracks(expression)
+        search.search(expression)
+
+    override fun observeTrack(track: Track): Flow<Track?> = database.observeTrack(track)
 
     override fun getTrackByNameAndArtist(track: Track): Flow<Track?> =
         database.getTrackByNameAndArtist(track)
