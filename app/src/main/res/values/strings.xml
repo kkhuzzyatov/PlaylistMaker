@@ -50,4 +50,5 @@
     <string name="no_email_app">Не удалось открыть почту. Проверьте, установлен ли почтовый клиент.</string>
     <string name="no_browser">Не удалось открыть ссылку. Проверьте, установлен ли браузер.</string>
     <string name="no_share_app">Не удалось открыть меню отправки.</string>
+    <string name="remove_from_playlist">Удалить из плейлиста</string>
 </resources>

@@ -28,5 +28,5 @@ class TracksRepositoryImpl(database: AppDatabase, private val search: NetworkCli
         dao.addToPlaylist(track.toEntity(), playlistId)
 
     override suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long) =
-        dao.removeLink(PlaylistTrackEntity(playlistId, trackId))
+        dao.removeFromPlaylist(PlaylistTrackEntity(playlistId, trackId))
 }

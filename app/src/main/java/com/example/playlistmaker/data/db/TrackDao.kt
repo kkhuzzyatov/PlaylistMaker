@@ -36,5 +36,17 @@ interface TrackDao {
     }
 
     @Delete
-    suspend fun removeLink(link: PlaylistTrackEntity)
+    suspend fun removeLink(link: PlaylistTrackEntity): Int
+
+    @Query("""
+        DELETE FROM tracks
+        WHERE trackId = :trackId AND favorite = 0
+        AND NOT EXISTS (SELECT 1 FROM playlist_tracks WHERE trackId = :trackId)
+    """)
+    suspend fun deleteUnusedTrack(trackId: Long)
+
+    @Transaction
+    suspend fun removeFromPlaylist(link: PlaylistTrackEntity) {
+        if (removeLink(link) > 0) deleteUnusedTrack(link.trackId)
+    }
 }
