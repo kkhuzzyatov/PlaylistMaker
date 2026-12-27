@@ -1,4 +1,4 @@
-package com.example.playlistmaker
+package com.example.playlistmaker.ui.playlists
 
 import android.Manifest
 import android.app.Activity
@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import coil.compose.AsyncImage
+import com.example.playlistmaker.R
 
 @Composable
 fun PlaylistCover(uri: String?, modifier: Modifier, editable: Boolean = false) {

@@ -29,9 +29,9 @@ class ITunesSearchTest {
             {"trackId":15},{"trackName":"X","trackTimeMillis":"125000","artworkUrl100":[]}
         ]}""")
         assertEquals(2, rows.size)
-        assertEquals("--:--", rows.first().trackTime)
-        assertEquals("Без названия", rows.first().trackName)
-        assertEquals("Неизвестный исполнитель", rows.first().artistName)
+        assertEquals("", rows.first().trackTime)
+        assertEquals("", rows.first().trackName)
+        assertEquals("", rows.first().artistName)
         assertEquals("02:05", rows.last().trackTime)
         assertTrue(rows.last().artworkUrl.isEmpty())
         assertTrue(parseTracks("""{"results":[]}""").isEmpty())

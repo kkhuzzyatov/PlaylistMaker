@@ -1,5 +1,6 @@
 package com.example.playlistmaker.data
 
+import com.example.playlistmaker.domain.api.NetworkClient
 import com.example.playlistmaker.domain.Track
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -9,14 +10,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.io.IOException
 import java.util.Locale
 import java.util.UUID
-import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-fun interface TrackSearch {
-    suspend fun search(term: String): List<Track>
-}
-
-class ITunesSearch(private val client: OkHttpClient) : TrackSearch {
+class ITunesSearch(private val client: OkHttpClient) : NetworkClient {
     internal fun request(term: String): Request {
         val url = "https://itunes.apple.com/search".toHttpUrl().newBuilder()
             .addQueryParameter("term", term)
@@ -64,13 +60,13 @@ internal fun parseTracks(json: String): List<Track> {
         val millis = row.field("trackTimeMillis")?.asString?.toLongOrNull()?.takeIf { it >= 0 }
         val duration = millis?.let {
             String.format(Locale.ROOT, "%02d:%02d", it / 60000, it / 1000 % 60)
-        } ?: "--:--"
+        } ?: ""
         // Reserve negative IDs for records without an iTunes identifier.
         val fallback = "$title\u0000$artist\u0000$duration"
         Track(
             id = id ?: (UUID.nameUUIDFromBytes(fallback.toByteArray()).mostSignificantBits or Long.MIN_VALUE),
-            trackName = title ?: "Без названия",
-            artistName = artist ?: "Неизвестный исполнитель",
+            trackName = title.orEmpty(),
+            artistName = artist.orEmpty(),
             trackTime = duration,
             artworkUrl = row.text("artworkUrl100")?.takeIf { it.startsWith("https://") }.orEmpty(),
         )

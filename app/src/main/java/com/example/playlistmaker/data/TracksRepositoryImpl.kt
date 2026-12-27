@@ -1,11 +1,12 @@
 package com.example.playlistmaker.data
 
 import com.example.playlistmaker.data.db.*
+import com.example.playlistmaker.domain.api.NetworkClient
 import com.example.playlistmaker.domain.Track
 import com.example.playlistmaker.domain.api.TracksRepository
 import kotlinx.coroutines.flow.map
 
-class TracksRepositoryImpl(database: AppDatabase, private val search: TrackSearch) : TracksRepository {
+class TracksRepositoryImpl(database: AppDatabase, private val search: NetworkClient) : TracksRepository {
     private val dao = database.trackDao()
 
     override suspend fun searchTracks(expression: String) = search.search(expression)
