@@ -4,6 +4,7 @@ import androidx.room.Room
 import com.example.playlistmaker.data.db.AppDatabase
 import com.example.playlistmaker.data.preferences.*
 import org.koin.android.ext.koin.androidContext
+import com.example.playlistmaker.NewPlaylistViewModel
 import com.example.playlistmaker.PlaylistViewModel
 import com.example.playlistmaker.PlaylistsViewModel
 import com.example.playlistmaker.SearchViewModel
@@ -19,7 +20,9 @@ val repositoryModule = module {
     single { ThemePreferences(get()) }
     single<TrackSearch> { ITunesSearch(okhttp3.OkHttpClient()) }
     single<TracksRepository> { TracksRepositoryImpl(get(), get()) }
-    single<PlaylistsRepository> { PlaylistsRepositoryImpl(get()) }
+    single { PlaylistCoverStore(androidContext()) }
+    single<PlaylistsRepository> { PlaylistsRepositoryImpl(get(), get()) }
+    viewModel { NewPlaylistViewModel(get()) }
     single<SearchHistoryRepository> { SearchHistoryRepositoryImpl(get()) }
     viewModel { (playlistId: Long) -> PlaylistViewModel(get(), playlistId) }
     viewModel { PlaylistsViewModel(get(), get()) }

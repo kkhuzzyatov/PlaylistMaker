@@ -57,7 +57,7 @@ fun FavoritesScreen(
 private fun PlaylistListItem(playlist: Playlist, onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        leadingContent = { Icon(Icons.Default.MusicNote, null, Modifier.size(40.dp)) },
+        leadingContent = { PlaylistCover(playlist.coverImageUri, Modifier.size(48.dp)) },
         headlineContent = { Text(playlist.name) },
         supportingContent = { Text("Треков: ${playlist.tracks.size}") },
     )
@@ -106,14 +106,8 @@ fun PlaylistScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Surface(
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.MusicNote, null, Modifier.size(112.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    PlaylistCover(current.coverImageUri, Modifier.size(205.dp))
                 }
             }
             item { Text(current.name, style = MaterialTheme.typography.headlineSmall) }
@@ -132,7 +126,13 @@ fun PlaylistScreen(
 }
 
 @Composable
-fun NewPlaylistScreen(model: PlaylistsViewModel, back: () -> Unit) {
+fun NewPlaylistScreen(model: NewPlaylistViewModel, back: () -> Unit) {
+    val cover by model.coverImageUri.collectAsState()
+    val state by model.saveState.collectAsState()
+    val saving = state == NewPlaylistViewModel.SaveState.Saving
+    LaunchedEffect(state) {
+        if (state == NewPlaylistViewModel.SaveState.Saved) back()
+    }
     var name by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
     Column(
@@ -140,17 +140,20 @@ fun NewPlaylistScreen(model: PlaylistsViewModel, back: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Header("Новый плейлист", back)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            CoverPicker(cover, !saving, model::setCoverImageUri)
+        }
+        if (state == NewPlaylistViewModel.SaveState.Error) {
+            Text(stringResource(R.string.playlist_save_failed), color = MaterialTheme.colorScheme.error)
+        }
         OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(),
             label = { Text("Название") }, singleLine = true)
         OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(),
             label = { Text("Описание") }, maxLines = 5)
         Button(
-            enabled = name.isNotBlank(),
+            enabled = name.isNotBlank() && !saving,
             modifier = Modifier.fillMaxWidth(),
-            onClick = {
-                model.createNewPlaylist(name, description)
-                back()
-            },
+            onClick = { model.createNewPlaylist(name, description) },
         ) { Text("Сохранить") }
     }
 }

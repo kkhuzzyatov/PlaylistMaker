@@ -82,7 +82,7 @@ fun PlaylistHost(
             )
         }
         composable(Destination.NEW_PLAYLIST.name) {
-            NewPlaylistScreen(playlistsViewModel) { navController.popBackStack() }
+            NewPlaylistScreen(koinViewModel()) { navController.popBackStack() }
         }
         composable(Destination.FAVORITES.name) {
             FavoritesScreen(
