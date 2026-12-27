@@ -1,19 +1,21 @@
 package com.example.playlistmaker.data
 
+import com.example.playlistmaker.data.db.AppDatabase
+import com.example.playlistmaker.data.db.PlaylistEntity
 import com.example.playlistmaker.domain.api.PlaylistsRepository
-import com.example.playlistmaker.domain.Playlist
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
-class PlaylistsRepositoryImpl(private val database: DatabaseMock) : PlaylistsRepository {
-    override fun getAllPlaylists(): Flow<List<Playlist>> =
-        database.getAllPlaylists()
+class PlaylistsRepositoryImpl(database: AppDatabase) : PlaylistsRepository {
+    private val dao = database.playlistDao()
 
-    override fun getPlaylist(playlistId: Long): Flow<Playlist?> =
-        database.getPlaylist(playlistId)
+    override fun getAllPlaylists() = dao.getAllPlaylists().map { rows ->
+        rows.map { it.toPlaylist() }
+    }
+
+    override fun getPlaylist(playlistId: Long) = dao.getPlaylist(playlistId).map { it?.toPlaylist() }
 
     override suspend fun addNewPlaylist(name: String, description: String, coverImageUri: String?) =
-        database.addNewPlaylist(name, description, coverImageUri)
+        dao.insertPlaylist(PlaylistEntity(name = name, description = description, coverImageUri = coverImageUri))
 
-    override suspend fun deletePlaylistById(id: Long) =
-        database.deletePlaylistById(id)
+    override suspend fun deletePlaylistById(id: Long) = dao.deletePlaylistById(id)
 }

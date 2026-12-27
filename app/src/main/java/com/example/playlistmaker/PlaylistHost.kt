@@ -33,6 +33,8 @@ fun PlaylistHost(
     gson: Gson,
     searchViewModel: SearchViewModel,
     playlistsViewModel: PlaylistsViewModel,
+    dark: Boolean,
+    changeTheme: (Boolean) -> Unit,
 ) {
     fun navigateTo(screen: Destination) {
         navController.navigate(screen.name)
@@ -85,7 +87,7 @@ fun PlaylistHost(
         composable(Destination.FAVORITES.name) {
             FavoritesScreen { navController.popBackStack() }
         }
-        composable(Destination.SETTINGS.name) { SettingsScreen() }
+        composable(Destination.SETTINGS.name) { SettingsScreen(dark, changeTheme) }
         composable("${Destination.TRACK_DETAILS.name}/{trackJson}") { backStackEntry ->
             val trackJson = backStackEntry.arguments?.getString("trackJson")
             val track = trackJson?.let { json ->

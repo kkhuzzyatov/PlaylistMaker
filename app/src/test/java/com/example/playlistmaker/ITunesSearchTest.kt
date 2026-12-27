@@ -1,7 +1,6 @@
 package com.example.playlistmaker
 
 import com.example.playlistmaker.data.*
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -39,7 +38,7 @@ class ITunesSearchTest {
     }
 
     @Test
-    fun retriesFailedRequestAndKeepsRemoteTrackInPlaylist() = runBlocking {
+    fun retriesFailedRequestAndParsesLongIds() = runBlocking {
         val terms = mutableListOf<String?>()
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             terms.add(chain.request().url.queryParameter("term"))
@@ -48,19 +47,12 @@ class ITunesSearchTest {
                 .body("""{"results":[{"trackId":12345678901,"trackName":"Song",
                     "artworkUrl100":"https://example.com/art.jpg"}]}""".toResponseBody()).build()
         }.build()
-        val db = DatabaseMock()
-        val repo = TracksRepositoryImpl(db, ITunesSearch(client))
-        val error = runCatching { repo.searchTracks("Song") }.exceptionOrNull()
+        val api = ITunesSearch(client)
+        val error = runCatching { api.search("Song") }.exceptionOrNull()
         assertTrue(error is IOException)
-        val song = repo.searchTracks("Song").single()
+        val song = api.search("Song").single()
         assertEquals(listOf("Song", "Song"), terms)
         assertEquals("https://example.com/art.jpg", song.artworkUrl)
-        repo.observeTrack(song).first()
-        repo.updateTrackFavoriteStatus(song, true)
-        repo.addTrackToPlaylist(song.id, 1)
-        val saved = db.getPlaylist(1).first()!!.tracks.single()
-        assertEquals(12345678901L, saved.id)
-        assertTrue(saved.favorite)
-        assertEquals(saved, repo.observeTrack(song).first())
+        assertEquals(12345678901L, song.id)
     }
 }

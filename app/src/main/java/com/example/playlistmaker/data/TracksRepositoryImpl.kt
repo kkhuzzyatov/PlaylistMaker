@@ -1,30 +1,31 @@
 package com.example.playlistmaker.data
 
-import com.example.playlistmaker.domain.api.TracksRepository
+import com.example.playlistmaker.data.db.*
 import com.example.playlistmaker.domain.Track
-import kotlinx.coroutines.flow.Flow
+import com.example.playlistmaker.domain.api.TracksRepository
+import kotlinx.coroutines.flow.map
 
-class TracksRepositoryImpl(
-    private val database: DatabaseMock,
-    private val search: TrackSearch,
-) : TracksRepository {
-    override suspend fun searchTracks(expression: String): List<Track> =
-        search.search(expression)
+class TracksRepositoryImpl(database: AppDatabase, private val search: TrackSearch) : TracksRepository {
+    private val dao = database.trackDao()
 
-    override fun observeTrack(track: Track): Flow<Track?> = database.observeTrack(track)
+    override suspend fun searchTracks(expression: String) = search.search(expression)
 
-    override fun getTrackByNameAndArtist(track: Track): Flow<Track?> =
-        database.getTrackByNameAndArtist(track)
+    override fun observeTrack(track: Track) =
+        dao.observeTrack(track.id).map { it?.toTrack() ?: track }
 
-    override fun getFavoriteTracks(): Flow<List<Track>> =
-        database.getFavoriteTracks()
+    override fun getTrackByNameAndArtist(track: Track) =
+        dao.findTrack(track.trackName, track.artistName).map { it?.toTrack() }
+
+    override fun getFavoriteTracks() = dao.getFavoriteTracks().map { rows ->
+        rows.map { it.toTrack() }
+    }
 
     override suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean) =
-        database.updateTrackFavoriteStatus(track, isFavorite)
+        dao.updateFavorite(track.toEntity(), isFavorite)
 
-    override suspend fun addTrackToPlaylist(trackId: Long, playlistId: Long) =
-        database.addTrackToPlaylist(trackId, playlistId)
+    override suspend fun addTrackToPlaylist(track: Track, playlistId: Long) =
+        dao.addToPlaylist(track.toEntity(), playlistId)
 
     override suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long) =
-        database.removeTrackFromPlaylist(trackId, playlistId)
+        dao.removeLink(PlaylistTrackEntity(playlistId, trackId))
 }
