@@ -34,6 +34,7 @@ import com.example.playlistmaker.domain.Track
 @Composable
 fun TrackListItem(
     track: Track,
+    onLongClickLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -43,7 +44,7 @@ fun TrackListItem(
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
-                onLongClickLabel = if (onLongClick != null) stringResource(R.string.remove_favorite) else null,
+                onLongClickLabel = onLongClickLabel,
             )
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

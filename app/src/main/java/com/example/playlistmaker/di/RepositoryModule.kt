@@ -24,7 +24,7 @@ val repositoryModule = module {
     single<PlaylistsRepository> { PlaylistsRepositoryImpl(get(), get()) }
     viewModel { NewPlaylistViewModel(get()) }
     single<SearchHistoryRepository> { SearchHistoryRepositoryImpl(get()) }
-    viewModel { (playlistId: Long) -> PlaylistViewModel(get(), playlistId) }
+    viewModel { (playlistId: Long) -> PlaylistViewModel(get(), get(), playlistId) }
     viewModel { PlaylistsViewModel(get(), get()) }
     viewModel { SearchViewModel(get(), get()) }
 }

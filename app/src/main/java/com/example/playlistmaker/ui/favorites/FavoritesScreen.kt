@@ -28,6 +28,7 @@ fun FavoritesScreen(
             items(favoriteList, key = { it.id }) { track ->
                 TrackListItem(
                     track = track,
+                    onLongClickLabel = stringResource(R.string.remove_favorite),
                     onLongClick = { viewModel.setFavorite(track, false) },
                     onClick = { navigateToTrack(track) },
                 )

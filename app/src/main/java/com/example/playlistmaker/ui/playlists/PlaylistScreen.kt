@@ -44,7 +44,12 @@ fun PlaylistScreen(
                 HorizontalDivider(Modifier.padding(top = 12.dp))
             }
             items(current.tracks, key = { it.id }) { track ->
-                TrackListItem(track) { navigateToTrack(track) }
+                TrackListItem(
+                    track = track,
+                    onLongClickLabel = stringResource(R.string.remove_from_playlist),
+                    onLongClick = { playlistViewModel.removeTrack(track.id) },
+                    onClick = { navigateToTrack(track) },
+                )
             }
         }
     }

@@ -24,8 +24,5 @@ class PlaylistsViewModel(
         viewModelScope.launch { tracks.updateTrackFavoriteStatus(track, isFavorite) }
     }
 
-    suspend fun removeTrackFromPlaylist(trackId: Long, playlistId: Long) =
-        tracks.removeTrackFromPlaylist(trackId, playlistId)
-
     suspend fun deletePlaylistById(id: Long) = lists.deletePlaylistById(id)
 }
