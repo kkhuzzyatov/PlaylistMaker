@@ -1,10 +1,12 @@
 package com.example.playlistmaker
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import com.example.playlistmaker.domain.Track
+import com.example.playlistmaker.domain.api.SearchHistoryRepository
+import com.example.playlistmaker.domain.api.TracksRepository
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.*
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,12 +20,20 @@ sealed class SearchState {
     data class Fail(val error: String) : SearchState()
 }
 
-class SearchViewModel(private val trackRepository: TracksRepository) : ViewModel() {
+class SearchViewModel(
+    private val trackRepository: TracksRepository,
+    private val historyRepository: SearchHistoryRepository,
+) : ViewModel() {
+    val history = historyRepository.getHistory()
+    var query by mutableStateOf("")
+        private set
+
     private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
     val searchScreenState = _searchScreenState.asStateFlow()
     private var searchJob: Job? = null
 
-    fun searchTracks(query: String) {
+    fun searchTracks(query: String, debounce: Boolean = false) {
+        this.query = query
         val expression = query.trim()
         if (expression.isEmpty()) {
             clearSearch()
@@ -32,9 +42,14 @@ class SearchViewModel(private val trackRepository: TracksRepository) : ViewModel
 
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
+            if (debounce) {
+                _searchScreenState.value = SearchState.Initial
+                delay(500)
+            }
             _searchScreenState.value = SearchState.Searching
             try {
-                val result = trackRepository.searchTracksContains(expression)
+                val result = trackRepository.searchTracks(expression)
+                historyRepository.addToHistory(expression)
                 _searchScreenState.value = if (result.isNotEmpty()) {
                     SearchState.Success(result)
                 } else {
@@ -48,17 +63,8 @@ class SearchViewModel(private val trackRepository: TracksRepository) : ViewModel
         }
     }
 
-    fun clearSearch() {
+    private fun clearSearch() {
         searchJob?.cancel()
         _searchScreenState.value = SearchState.Initial
-    }
-
-    companion object {
-        fun getViewModelFactory(): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as MyApplication
-                SearchViewModel(application.getTracksRepository())
-            }
-        }
     }
 }

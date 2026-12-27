@@ -1,5 +1,6 @@
 package com.example.playlistmaker
 
+import com.example.playlistmaker.domain.Track
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,9 +32,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -54,7 +52,8 @@ fun SearchScreen(
     navigateBack: () -> Unit,
 ) {
     val screenState by searchViewModel.searchScreenState.collectAsState()
-    var text by rememberSaveable { mutableStateOf("") }
+    val text = searchViewModel.query
+    val history by searchViewModel.history.collectAsState(emptyList())
     val focusManager = LocalFocusManager.current
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
@@ -74,7 +73,7 @@ fun SearchScreen(
                 errorIndicatorColor = Color.Transparent,
             ),
             value = text,
-            onValueChange = { text = it },
+            onValueChange = { searchViewModel.searchTracks(it, debounce = true) },
             placeholder = { Text(stringResource(R.string.search_tracks_placeholder), fontSize = 16.sp, color = Color.Gray) },
             leadingIcon = {
                 IconButton(onClick = {
@@ -87,8 +86,7 @@ fun SearchScreen(
             trailingIcon = {
                 if (text.isNotEmpty()) {
                     IconButton(onClick = {
-                        text = ""
-                        searchViewModel.clearSearch()
+                        searchViewModel.searchTracks("")
                     }) {
                         Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search), tint = Color.Gray)
                     }
@@ -101,6 +99,17 @@ fun SearchScreen(
                 focusManager.clearFocus()
             }),
         )
+        if (text.isBlank()) {
+            LazyColumn {
+                item { Text("История поиска", Modifier.padding(vertical = 16.dp), fontSize = 18.sp) }
+                items(history) { word ->
+                    Text(word, Modifier.fillMaxWidth().clickable {
+                        focusManager.clearFocus()
+                        searchViewModel.searchTracks(word)
+                    }.padding(vertical = 14.dp))
+                }
+            }
+        }
         SearchResults(
             screenState = screenState,
             modifier = Modifier.padding(top = 16.dp),
@@ -167,21 +176,5 @@ private fun TrackListItem(track: Track, onClick: () -> Unit) {
             }
         }
         Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.track_details), tint = Color.Gray)
-    }
-}
-
-@Composable
-fun TrackDetailsScreen(track: Track?, navigateBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        IconButton(onClick = navigateBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-        }
-        if (track == null) {
-            Text(stringResource(R.string.track_not_found), fontSize = 18.sp)
-        } else {
-            Text(track.trackName, fontSize = 24.sp, color = Color.Black)
-            Text(track.artistName, modifier = Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Color.Gray)
-            Text(stringResource(R.string.track_duration, track.trackTime), modifier = Modifier.padding(top = 16.dp), fontSize = 16.sp)
-        }
     }
 }
