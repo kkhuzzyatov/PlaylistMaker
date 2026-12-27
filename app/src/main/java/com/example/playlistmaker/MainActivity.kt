@@ -42,6 +42,8 @@ private val HeaderBlue = Color(0xFF3772E7)
 class MainActivity : ComponentActivity() {
     private val searchViewModel: SearchViewModel by viewModel()
 
+    private val playlistsViewModel: PlaylistsViewModel by viewModel()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -49,17 +51,23 @@ class MainActivity : ComponentActivity() {
                 navController = rememberNavController(),
                 gson = remember { Gson() },
                 searchViewModel = searchViewModel,
+                playlistsViewModel = playlistsViewModel,
             )
         }
     }
 }
 
 @Composable
-fun MainScreen(onSearchClick: () -> Unit, onSettingsClick: () -> Unit) {
+fun MainScreen(
+    onSearchClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onPlaylistsClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
+) {
     val items = listOf(
         NavigationItem("Поиск", Icons.Filled.Search, onSearchClick),
-        NavigationItem("Плейлисты", Icons.Filled.MusicNote),
-        NavigationItem("Избранное", Icons.Filled.Favorite),
+        NavigationItem("Плейлисты", Icons.Filled.MusicNote, onPlaylistsClick),
+        NavigationItem("Избранное", Icons.Filled.Favorite, onFavoritesClick),
         NavigationItem("Настройки", Icons.Filled.Settings, onSettingsClick),
     )
 
@@ -80,7 +88,7 @@ fun MainScreen(onSearchClick: () -> Unit, onSettingsClick: () -> Unit) {
                 Row(
                     modifier = Modifier.fillMaxWidth().height(64.dp)
                         .clickable {
-                            item.onClick?.invoke()
+                            item.onClick()
                         },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -97,5 +105,5 @@ fun MainScreen(onSearchClick: () -> Unit, onSettingsClick: () -> Unit) {
 private data class NavigationItem(
     val label: String,
     val icon: ImageVector,
-    val onClick: (() -> Unit)? = null,
+    val onClick: () -> Unit,
 )

@@ -178,19 +178,3 @@ private fun TrackListItem(track: Track, onClick: () -> Unit) {
         Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.track_details), tint = Color.Gray)
     }
 }
-
-@Composable
-fun TrackDetailsScreen(track: Track?, navigateBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        IconButton(onClick = navigateBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-        }
-        if (track == null) {
-            Text(stringResource(R.string.track_not_found), fontSize = 18.sp)
-        } else {
-            Text(track.trackName, fontSize = 24.sp, color = Color.Black)
-            Text(track.artistName, modifier = Modifier.padding(top = 8.dp), fontSize = 18.sp, color = Color.Gray)
-            Text(stringResource(R.string.track_duration, track.trackTime), modifier = Modifier.padding(top = 16.dp), fontSize = 16.sp)
-        }
-    }
-}
