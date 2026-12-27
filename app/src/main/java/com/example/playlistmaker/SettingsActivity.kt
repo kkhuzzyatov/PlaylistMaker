@@ -27,7 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(dark: Boolean, changeTheme: (Boolean) -> Unit) {
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.settings_share)
     val emailTitle = stringResource(R.string.settings_email)
@@ -47,11 +47,11 @@ fun SettingsScreen() {
     val emailBody = stringResource(R.string.email_body)
     val offerUrl = stringResource(R.string.offer_url)
 
-    Column(Modifier.fillMaxSize().background(Color.White)) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
         Text(
             text = stringResource(R.string.settings_title),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 22.sp,
         )
         SettingsActionRow(shareTitle, Icons.Default.Share) {
@@ -77,9 +77,9 @@ fun SettingsScreen() {
             modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Default.DarkMode, contentDescription = null, tint = Color.Black)
-            Text(themeTitle, modifier = Modifier.weight(1f).padding(start = 16.dp), color = Color.Black, fontSize = 16.sp)
-            Switch(checked = false, onCheckedChange = { })
+            Icon(Icons.Default.DarkMode, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+            Text(themeTitle, modifier = Modifier.weight(1f).padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
+            Switch(checked = dark, onCheckedChange = changeTheme)
         }
     }
 }
@@ -91,8 +91,8 @@ private fun SettingsActionRow(title: String, icon: ImageVector, onClick: () -> U
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = Color.Black, modifier = Modifier.size(24.dp))
-        Text(title, modifier = Modifier.weight(1f), color = Color.Black, fontSize = 16.sp)
-        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+        Text(title, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp)
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
     }
 }

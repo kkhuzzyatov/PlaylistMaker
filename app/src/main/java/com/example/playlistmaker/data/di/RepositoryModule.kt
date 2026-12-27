@@ -1,5 +1,9 @@
 package com.example.playlistmaker.data.di
 
+import androidx.room.Room
+import com.example.playlistmaker.data.db.AppDatabase
+import com.example.playlistmaker.data.preferences.*
+import org.koin.android.ext.koin.androidContext
 import com.example.playlistmaker.PlaylistViewModel
 import com.example.playlistmaker.PlaylistsViewModel
 import com.example.playlistmaker.SearchViewModel
@@ -9,7 +13,10 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single { DatabaseMock() }
+    single { Room.databaseBuilder(androidContext(), AppDatabase::class.java, "playlist.db").build() }
+    single { androidContext().preferences }
+    single { SearchHistoryPreferences(get()) }
+    single { ThemePreferences(get()) }
     single<TrackSearch> { ITunesSearch(okhttp3.OkHttpClient()) }
     single<TracksRepository> { TracksRepositoryImpl(get(), get()) }
     single<PlaylistsRepository> { PlaylistsRepositoryImpl(get()) }

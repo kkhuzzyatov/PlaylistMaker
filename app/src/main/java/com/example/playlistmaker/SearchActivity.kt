@@ -40,6 +40,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -66,7 +67,7 @@ fun SearchScreen(
             IconButton(onClick = navigateBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
             }
-            Text(stringResource(R.string.search_title), fontSize = 22.sp, color = Color.Black)
+            Text(stringResource(R.string.search_title), fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurface)
         }
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
@@ -79,13 +80,13 @@ fun SearchScreen(
             ),
             value = text,
             onValueChange = { searchViewModel.searchTracks(it, debounce = true) },
-            placeholder = { Text(stringResource(R.string.search_tracks_placeholder), fontSize = 16.sp, color = Color.Gray) },
+            placeholder = { Text(stringResource(R.string.search_tracks_placeholder), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
             leadingIcon = {
                 IconButton(onClick = {
                     searchViewModel.searchTracks(text)
                     focusManager.clearFocus()
                 }) {
-                    Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search_icon), tint = Color.Gray)
+                    Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.search_icon), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             trailingIcon = {
@@ -94,7 +95,7 @@ fun SearchScreen(
                         focusManager.clearFocus()
                         searchViewModel.searchTracks("")
                     }) {
-                        Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search), tint = Color.Gray)
+                        Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             },
@@ -183,10 +184,10 @@ fun TrackListItem(track: Track, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFE6E8EB)),
+            Modifier.size(48.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Default.MusicNote, null, tint = Color.Gray)
+            Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             AsyncImage(
                 model = track.artworkUrl.ifBlank { null },
                 contentDescription = null,
@@ -195,12 +196,12 @@ fun TrackListItem(track: Track, onClick: () -> Unit) {
         }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            Text(track.trackName, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Color.Black)
+            Text(track.trackName, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(track.artistName, modifier = Modifier.weight(1f, fill = false), fontSize = 12.sp, color = Color.Gray, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(" • ${track.trackTime}", fontSize = 12.sp, color = Color.Gray)
+                Text(track.artistName, modifier = Modifier.weight(1f, fill = false), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(" • ${track.trackTime}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.track_details), tint = Color.Gray)
+        Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.track_details), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

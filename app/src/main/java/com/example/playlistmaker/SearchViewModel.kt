@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.example.playlistmaker.domain.Track
 import com.example.playlistmaker.domain.api.SearchHistoryRepository
 import com.example.playlistmaker.domain.api.TracksRepository
+import java.io.IOException
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.*
 import androidx.lifecycle.viewModelScope
@@ -50,11 +51,15 @@ class SearchViewModel(
             _searchScreenState.value = SearchState.Searching
             try {
                 val result = trackRepository.searchTracks(expression)
-                historyRepository.addToHistory(expression)
                 _searchScreenState.value = if (result.isNotEmpty()) {
                     SearchState.Success(result)
                 } else {
                     SearchState.Empty
+                }
+                try {
+                    historyRepository.addToHistory(expression)
+                } catch (_: IOException) {
+                    // A local write failure should not replace valid search results.
                 }
             } catch (exception: CancellationException) {
                 throw exception

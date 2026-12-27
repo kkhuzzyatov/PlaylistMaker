@@ -21,8 +21,8 @@ class PlaylistsViewModel(
         viewModelScope.launch { lists.addNewPlaylist(name.trim(), description.trim()) }
     }
 
-    fun addTrackToPlaylist(trackId: Long, playlistId: Long) {
-        viewModelScope.launch { tracks.addTrackToPlaylist(trackId, playlistId) }
+    fun addTrackToPlaylist(track: Track, playlistId: Long) {
+        viewModelScope.launch { tracks.addTrackToPlaylist(track, playlistId) }
     }
 
     fun toggleFavorite(track: Track) {

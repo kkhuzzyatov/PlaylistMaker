@@ -91,10 +91,10 @@ fun PlaylistScreen(
                 Surface(
                     modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                     shape = MaterialTheme.shapes.large,
-                    color = Color(0xFFE6E8EB),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.MusicNote, null, Modifier.size(112.dp), tint = Color.Gray)
+                        Icon(Icons.Default.MusicNote, null, Modifier.size(112.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -103,7 +103,7 @@ fun PlaylistScreen(
                 item { Text(current.description, style = MaterialTheme.typography.bodyLarge) }
             }
             item {
-                Text("Треков: ${current.tracks.size}", color = Color.Gray)
+                Text("Треков: ${current.tracks.size}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 HorizontalDivider(Modifier.padding(top = 12.dp))
             }
             items(current.tracks, key = { it.id }) { track ->
@@ -148,8 +148,8 @@ fun TrackDetailsScreen(track: Track?, model: PlaylistsViewModel, back: () -> Uni
             Text(stringResource(R.string.track_not_found))
             return@Column
         }
-        val stored by remember(track) { model.observeTrack(track) }.collectAsState(track)
-        val current = stored ?: track
+        val stored by remember(track) { model.observeTrack(track) }.collectAsState(null)
+        val current = stored ?: return@Column
         Text(current.trackName, style = MaterialTheme.typography.headlineSmall)
         Text(current.artistName)
         Text(stringResource(R.string.track_duration, current.trackTime))
@@ -168,12 +168,15 @@ fun TrackDetailsScreen(track: Track?, model: PlaylistsViewModel, back: () -> Uni
         if (showPlaylists) {
             val playlists by model.playlists.collectAsState(emptyList())
             ModalBottomSheet(onDismissRequest = { showPlaylists = false }) {
-                Text("Добавить в плейлист", Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.titleLarge)
+                Text(
+                    if (playlists.isEmpty()) "Сначала создайте плейлист" else "Добавить в плейлист",
+                    Modifier.padding(16.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 LazyColumn {
                     items(playlists, key = { it.id }) { playlist ->
                         PlaylistListItem(playlist) {
-                            model.addTrackToPlaylist(current.id, playlist.id)
+                            model.addTrackToPlaylist(current, playlist.id)
                             showPlaylists = false
                         }
                     }
