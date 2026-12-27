@@ -16,11 +16,6 @@ class PlaylistsViewModel(
 
     fun observeTrack(track: Track) = tracks.observeTrack(track)
 
-    fun createNewPlaylist(name: String, description: String) {
-        if (name.isBlank()) return
-        viewModelScope.launch { lists.addNewPlaylist(name.trim(), description.trim()) }
-    }
-
     fun addTrackToPlaylist(track: Track, playlistId: Long) {
         viewModelScope.launch { tracks.addTrackToPlaylist(track, playlistId) }
     }

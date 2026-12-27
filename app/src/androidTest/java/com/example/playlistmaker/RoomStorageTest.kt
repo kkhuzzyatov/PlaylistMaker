@@ -3,6 +3,7 @@ package com.example.playlistmaker
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.playlistmaker.data.PlaylistsRepositoryImpl
+import com.example.playlistmaker.data.PlaylistCoverStore
 import com.example.playlistmaker.data.TracksRepositoryImpl
 import com.example.playlistmaker.data.db.AppDatabase
 import com.example.playlistmaker.domain.Track
@@ -29,7 +30,7 @@ class RoomStorageTest {
         val song = Track(12345678901L, "Song", "Artist", "02:05")
         try {
             withDatabase { db ->
-                val lists = PlaylistsRepositoryImpl(db)
+                val lists = PlaylistsRepositoryImpl(db, PlaylistCoverStore(context))
                 val repo = tracks(db)
                 lists.addNewPlaylist("First", "A")
                 lists.addNewPlaylist("Second", "B")
@@ -38,7 +39,7 @@ class RoomStorageTest {
                 repeat(2) { repo.addTrackToPlaylist(song, 2) }
             }
             withDatabase { db ->
-                val lists = PlaylistsRepositoryImpl(db)
+                val lists = PlaylistsRepositoryImpl(db, PlaylistCoverStore(context))
                 val repo = tracks(db)
                 assertEquals(listOf("First", "Second"), lists.getAllPlaylists().first().map { it.name })
                 assertTrue(repo.observeTrack(song).first().favorite)
