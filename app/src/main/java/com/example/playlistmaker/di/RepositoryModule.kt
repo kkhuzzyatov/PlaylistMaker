@@ -1,6 +1,8 @@
 package com.example.playlistmaker.di
 
 import androidx.room.Room
+import com.example.playlistmaker.domain.Track
+import com.example.playlistmaker.ui.track.TrackDetailsViewModel
 import com.example.playlistmaker.data.db.AppDatabase
 import com.example.playlistmaker.data.preferences.*
 import org.koin.android.ext.koin.androidContext
@@ -25,6 +27,7 @@ val repositoryModule = module {
     viewModel { NewPlaylistViewModel(get()) }
     single<SearchHistoryRepository> { SearchHistoryRepositoryImpl(get()) }
     viewModel { (playlistId: Long) -> PlaylistViewModel(get(), get(), playlistId) }
+    viewModel { (track: Track) -> TrackDetailsViewModel(track, get(), get()) }
     viewModel { PlaylistsViewModel(get(), get()) }
     viewModel { SearchViewModel(get(), get()) }
 }

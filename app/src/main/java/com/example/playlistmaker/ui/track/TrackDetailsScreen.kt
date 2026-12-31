@@ -17,27 +17,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.playlistmaker.R
-import com.example.playlistmaker.domain.Track
 import com.example.playlistmaker.ui.common.Header
 import com.example.playlistmaker.ui.common.TrackArtwork
 import com.example.playlistmaker.ui.common.displayArtist
 import com.example.playlistmaker.ui.common.displayTime
 import com.example.playlistmaker.ui.common.displayTitle
 import com.example.playlistmaker.ui.playlists.PlaylistListItem
-import com.example.playlistmaker.ui.playlists.PlaylistsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TrackDetailsScreen(track: Track?, model: PlaylistsViewModel, back: () -> Unit) {
+fun TrackDetailsScreen(model: TrackDetailsViewModel?, back: () -> Unit) {
     var showPlaylists by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Header(stringResource(R.string.track_details), back)
-        if (track == null) {
+        if (model == null) {
             Text(stringResource(R.string.track_not_found))
             return@Column
         }
-        val stored by remember(track) { model.observeTrack(track) }.collectAsState(null)
+        val stored by model.currentTrack.collectAsState(null)
         val current = stored ?: return@Column
         TrackArtwork(
             track = current,

@@ -8,21 +8,13 @@ import com.example.playlistmaker.domain.api.TracksRepository
 import kotlinx.coroutines.launch
 
 class PlaylistsViewModel(
-    private val lists: PlaylistsRepository,
+    lists: PlaylistsRepository,
     private val tracks: TracksRepository,
 ) : ViewModel() {
     val playlists = lists.getAllPlaylists()
     val favoriteList = tracks.getFavoriteTracks()
 
-    fun observeTrack(track: Track) = tracks.observeTrack(track)
-
-    fun addTrackToPlaylist(track: Track, playlistId: Long) {
-        viewModelScope.launch { tracks.addTrackToPlaylist(track, playlistId) }
+    fun removeFromFavorites(track: Track) {
+        viewModelScope.launch { tracks.updateTrackFavoriteStatus(track, false) }
     }
-
-    fun setFavorite(track: Track, isFavorite: Boolean) {
-        viewModelScope.launch { tracks.updateTrackFavoriteStatus(track, isFavorite) }
-    }
-
-    suspend fun deletePlaylistById(id: Long) = lists.deletePlaylistById(id)
 }

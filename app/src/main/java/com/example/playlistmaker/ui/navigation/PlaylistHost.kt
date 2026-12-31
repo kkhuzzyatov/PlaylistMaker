@@ -3,6 +3,8 @@ package com.example.playlistmaker.ui.navigation
 import android.net.Uri
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -95,8 +97,10 @@ fun PlaylistHost(
             NewPlaylistScreen(koinViewModel()) { navController.popBackStack() }
         }
         composable(Destination.FAVORITES.name) {
+            val favorites by playlistsViewModel.favoriteList.collectAsState(emptyList())
             FavoritesScreen(
-                viewModel = playlistsViewModel,
+                favoriteList = favorites,
+                onRemoveFromFavorites = playlistsViewModel::removeFromFavorites,
                 navigateToTrack = ::navigateToTrack,
                 back = { navController.popBackStack() },
             )
@@ -107,7 +111,10 @@ fun PlaylistHost(
             val track = trackJson?.let { json ->
                 runCatching { gson.fromJson(json, Track::class.java) }.getOrNull()
             }
-            TrackDetailsScreen(track, playlistsViewModel) { navController.popBackStack() }
+            TrackDetailsScreen(
+                model = if (track != null) koinViewModel { parametersOf(track) } else null,
+                back = { navController.popBackStack() },
+            )
         }
     }
 }
