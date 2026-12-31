@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+private const val SEARCH_DEBOUNCE_MS = 500L
+
 sealed class SearchState {
     data object Initial : SearchState()
     data object Searching : SearchState()
@@ -46,7 +48,7 @@ class SearchViewModel(
         searchJob = viewModelScope.launch {
             if (debounce) {
                 _searchScreenState.value = SearchState.Initial
-                delay(500)
+                delay(SEARCH_DEBOUNCE_MS)
             }
             _searchScreenState.value = SearchState.Searching
             try {

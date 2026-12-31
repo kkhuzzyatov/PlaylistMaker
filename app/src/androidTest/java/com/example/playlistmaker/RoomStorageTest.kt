@@ -13,6 +13,8 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.util.UUID
 
+private const val TEST_TRACK_ID = 12_345_678_901L
+
 class RoomStorageTest {
     @Test
     fun persistsIndependentMembershipsAndFavorite() = runBlocking {
@@ -27,7 +29,7 @@ class RoomStorageTest {
             }
         }
         fun tracks(db: AppDatabase) = TracksRepositoryImpl(db) { emptyList() }
-        val song = Track(12345678901L, "Song", "Artist", "02:05")
+        val song = Track(TEST_TRACK_ID, "Song", "Artist", "02:05")
         try {
             withDatabase { db ->
                 val lists = PlaylistsRepositoryImpl(db, PlaylistCoverStore(context))
